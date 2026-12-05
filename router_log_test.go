@@ -161,13 +161,16 @@ func TestWebsocketAccessLog(t *testing.T) {
 }
 
 func TestResponseCodeIgnoresImplicitStatus(t *testing.T) {
-	r := &Response{ResponseWriter: httptest.NewRecorder()}
+	w := &Response{ResponseWriter: httptest.NewRecorder()}
 
-	if _, err := r.Write([]byte("body")); err != nil {
+	if _, err := w.Write([]byte("body")); err != nil {
 		t.Fatal(err)
 	}
 
-	if r.Code() != 0 {
-		t.Fatalf("Code() = %d after an implicit status", r.Code())
+	f := &Response{ResponseWriter: httptest.NewRecorder()}
+	f.Flush()
+
+	if w.Code() != 0 || f.Code() != 0 {
+		t.Fatalf("Code() = %d after Write, %d after Flush", w.Code(), f.Code())
 	}
 }
